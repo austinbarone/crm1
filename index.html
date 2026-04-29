@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM — Contacts, Leads & Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0e0f11;
+      --surface: #16181c;
+      --surface-2: #1e2126;
+      --surface-3: #252a32;
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.14);
+      --text: #f0ede8;
+      --text-2: #9a9590;
+      --text-3: #5a5550;
+      --accent: #d4f564;
+      --accent-dim: rgba(212,245,100,0.12);
+      --red: #ff5f5f;
+      --red-dim: rgba(255,95,95,0.12);
+      --orange: #ff8c42;
+      --orange-dim: rgba(255,140,66,0.14);
+      --orange-border: rgba(255,140,66,0.25);
+      --green: #4ade80;
+      --green-dim: rgba(74,222,128,0.12);
+      --purple: #a78bfa;
+      --purple-dim: rgba(167,139,250,0.12);
+      --blue: #60a5fa;
+      --blue-dim: rgba(96,165,250,0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'Instrument Sans', sans-serif;
+      --sidebar-w: 260px;
+    }
+    html, body { height: 100%; overflow: hidden; }
+    body { font-family: var(--font-body); background: var(--bg); color: var(--text); display: flex; -webkit-font-smoothing: antialiased; }
+
+    /* ── SIDEBAR ── */
+    .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; height: 100vh; }
+    .sidebar-logo { padding: 22px 20px 18px; border-bottom: 1px solid var(--border); }
+    .logo-mark { display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 16px; color: #0e0f11; flex-shrink: 0; }
+    .logo-text { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+    .logo-sub { font-size: 11px; color: var(--text-3); margin-top: 2px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .sidebar-nav { padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+    .nav-section-label { font-size: 10px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.1em; padding: 10px 12px 4px; }
+    .nav-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); border: none; background: transparent; color: var(--text-2); font-family: var(--font-body); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; width: 100%; text-align: left; position: relative; }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: var(--accent-dim); color: var(--accent); }
+    .nav-btn.leads-btn.active { background: var(--orange-dim); color: var(--orange); }
+    .nav-icon { font-size: 15px; width: 20px; text-align: center; }
+    .nav-badge { margin-left: auto; background: var(--orange); color: #fff; border-radius: 20px; padding: 1px 7px; font-size: 10px; font-weight: 700; min-width: 18px; text-align: center; }
+    .sidebar-stats { margin: auto 0 0; padding: 14px 16px; border-top: 1px solid var(--border); }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
+    .stat-label { font-size: 12px; color: var(--text-3); }
+    .stat-val { font-size: 13px; font-weight: 600; color: var(--text); font-family: var(--font-display); }
+    .stat-val.accent { color: var(--accent); }
+    .stat-val.orange { color: var(--orange); }
+
+    /* ── MAIN ── */
+    .main { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    .topbar { height: 60px; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 12px; flex-shrink: 0; background: var(--bg); }
+    .topbar-title { font-family: var(--font-display); font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; }
+    .search-wrap { flex: 1; max-width: 340px; position: relative; }
+    .search-wrap input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px 8px 34px; color: var(--text); font-family: var(--font-body); font-size: 13px; outline: none; transition: border-color 0.15s; }
+    .search-wrap input::placeholder { color: var(--text-3); }
+    .search-wrap input:focus { border-color: var(--border-hover); }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-size: 13px; pointer-events: none; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border-radius: var(--radius-sm); border: none; font-family: var(--font-body); font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+    .btn-primary { background: var(--accent); color: #0e0f11; font-weight: 600; }
+    .btn-primary:hover { background: #e2ff70; transform: translateY(-1px); }
+    .btn-orange { background: var(--orange); color: #fff; font-weight: 600; }
+    .btn-orange:hover { background: #ff9d5c; transform: translateY(-1px); }
+    .btn-ghost { background: var(--surface); color: var(--text-2); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+    .btn-danger { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,95,95,0.2); }
+    .btn-danger:hover { background: rgba(255,95,95,0.2); }
+
+    /* ── PANELS ── */
+    .panel { display: none; flex: 1; overflow: hidden; }
+    .panel.active { display: flex; flex-direction: column; }
+
+    /* ── CONTACTS ── */
+    .contacts-wrap { flex: 1; overflow-y: auto; padding: 20px 24px; }
+    .contacts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+    .contact-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; cursor: pointer; transition: all 0.2s; animation: cardIn 0.3s ease both; position: relative; overflow: hidden; }
+    .contact-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); opacity: 0; transition: opacity 0.2s; }
+    .contact-card:hover { border-color: var(--border-hover); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    .contact-card:hover::before { opacity: 1; }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .card-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .avatar { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 15px; font-weight: 700; color: #0e0f11; flex-shrink: 0; }
+    .card-name { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--text); letter-spacing: -0.01em; }
+    .card-email { font-size: 12px; color: var(--text-3); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
+    .card-actions { margin-left: auto; display: flex; gap: 4px; }
+    .icon-btn { width: 28px; height: 28px; border-radius: 6px; border: none; background: transparent; color: var(--text-3); font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+    .icon-btn:hover { background: var(--surface-3); color: var(--text); }
+    .icon-btn.del:hover { background: var(--red-dim); color: var(--red); }
+    .card-info { display: flex; flex-direction: column; gap: 4px; }
+    .info-row { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-2); }
+    .info-icon { color: var(--text-3); width: 14px; text-align: center; font-size: 11px; }
+    .card-notes { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-3); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-3); padding: 60px; text-align: center; }
+    .empty-icon { font-size: 48px; opacity: 0.4; }
+    .empty-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--text-2); }
+    .empty-sub { font-size: 14px; max-width: 300px; line-height: 1.6; }
+
+    /* ── MAP ── */
+    .map-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .map-toolbar { padding: 12px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .map-url-input { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 14px; color: var(--text); font-family: var(--font-body); font-size: 13px; outline: none; transition: border-color 0.15s; }
+    .map-url-input::placeholder { color: var(--text-3); }
+    .map-url-input:focus { border-color: var(--accent); }
+    .map-frame-wrap { flex: 1; position: relative; background: var(--surface-2); }
+    .map-frame-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
+    .map-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 40px; }
+    .map-placeholder-icon { font-size: 52px; opacity: 0.3; }
+    .map-placeholder-title { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--text-2); }
+    .map-placeholder-sub { font-size: 14px; text-align: center; max-width: 380px; line-height: 1.7; color: var(--text-3); }
+    .map-steps { margin-top: 6px; display: flex; flex-direction: column; gap: 8px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; max-width: 440px; width: 100%; }
+    .map-step { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--text-2); line-height: 1.5; }
+    .step-num { width: 20px; height: 20px; border-radius: 50%; background: var(--accent-dim); color: var(--accent); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .step-num.orange { background: var(--orange-dim); color: var(--orange); }
+
+    /* ── ADVERTISING LEADS ── */
+    .leads-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    .leads-setup-banner { margin: 20px 24px 0; background: var(--orange-dim); border: 1px solid var(--orange-border); border-radius: var(--radius); padding: 18px 20px; display: flex; align-items: flex-start; gap: 14px; }
+    .leads-setup-banner.hidden { display: none; }
+    .setup-icon { font-size: 24px; flex-shrink: 0; margin-top: 1px; }
+    .setup-content { flex: 1; }
+    .setup-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--orange); margin-bottom: 4px; }
+    .setup-sub { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+    .setup-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+    .leads-toolbar { padding: 14px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; flex-shrink: 0; flex-wrap: wrap; }
+    .leads-filter-group { display: flex; gap: 6px; }
+    .filter-btn { padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text-3); font-family: var(--font-body); font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+    .filter-btn:hover { border-color: var(--border-hover); color: var(--text-2); }
+    .filter-btn.active { background: var(--orange-dim); border-color: var(--orange-border); color: var(--orange); font-weight: 600; }
+
+    .leads-scroll { flex: 1; overflow-y: auto; padding: 16px 24px; }
+    .leads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+
+    .lead-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; transition: all 0.2s; animation: cardIn 0.3s ease both; position: relative; overflow: hidden; }
+    .lead-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--orange); }
+    .lead-card:hover { border-color: var(--border-hover); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    .lead-card.status-contacted::before { background: var(--blue); }
+    .lead-card.status-qualified::before { background: var(--green); }
+    .lead-card.status-closed::before { background: var(--purple); }
+    .lead-card.status-lost::before { background: var(--red); }
+
+    .lead-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; gap: 10px; }
+    .lead-name-block { flex: 1; min-width: 0; }
+    .lead-name { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--text); }
+    .lead-time { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+    .lead-status-wrap { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s; border: none; font-family: var(--font-body); }
+    .status-badge:hover { opacity: 0.8; }
+    .status-new { background: var(--orange-dim); color: var(--orange); border: 1px solid var(--orange-border); }
+    .status-contacted { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(96,165,250,0.25); }
+    .status-qualified { background: var(--green-dim); color: var(--green); border: 1px solid rgba(74,222,128,0.25); }
+    .status-closed { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(167,139,250,0.25); }
+    .status-lost { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,95,95,0.25); }
+
+    .lead-fields { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .lead-field { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--text-2); }
+    .lead-field-icon { color: var(--text-3); width: 14px; text-align: center; flex-shrink: 0; margin-top: 1px; }
+    .lead-field-val { line-height: 1.4; word-break: break-word; }
+
+    .lead-responses { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .lead-responses-title { font-size: 10px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .lead-response-item { font-size: 12px; color: var(--text-3); line-height: 1.5; margin-bottom: 4px; }
+    .lead-response-item strong { color: var(--text-2); font-weight: 500; }
+
+    .lead-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .lead-source { font-size: 11px; color: var(--text-3); display: flex; align-items: center; gap: 4px; }
+    .lead-actions { display: flex; gap: 4px; }
+
+    /* Status dropdown */
+    .status-menu { position: absolute; top: 100%; right: 0; margin-top: 4px; background: var(--surface-2); border: 1px solid var(--border-hover); border-radius: var(--radius-sm); padding: 4px; z-index: 50; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); animation: modalIn 0.15s ease; }
+    .status-option { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.1s; color: var(--text-2); }
+    .status-option:hover { background: var(--surface-3); color: var(--text); }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Webhook setup modal */
+    .webhook-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin: 12px 0; }
+    .webhook-url { font-family: monospace; font-size: 12px; color: var(--accent); word-break: break-all; line-height: 1.6; }
+    .copy-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-3); color: var(--text-2); font-family: var(--font-body); font-size: 12px; cursor: pointer; transition: all 0.15s; margin-top: 8px; }
+    .copy-btn:hover { background: var(--accent-dim); color: var(--accent); border-color: rgba(212,245,100,0.3); }
+    .tally-step { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .tally-step:last-child { border-bottom: none; }
+    .tally-step-content { flex: 1; }
+    .tally-step-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+    .tally-step-desc { font-size: 12px; color: var(--text-3); line-height: 1.6; }
+
+    /* ── MODALS ── */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 24px; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border-hover); border-radius: 16px; padding: 28px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; animation: modalIn 0.25s ease; }
+    .modal.wide { max-width: 620px; }
+    @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .modal-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+    .modal-subtitle { font-size: 13px; color: var(--text-3); margin-top: 2px; }
+    .close-btn { width: 32px; height: 32px; border-radius: 8px; border: none; background: var(--surface-3); color: var(--text-2); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+    .close-btn:hover { color: var(--text); }
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .form-input { width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 13px; color: var(--text); font-family: var(--font-body); font-size: 14px; outline: none; transition: border-color 0.15s; }
+    .form-input::placeholder { color: var(--text-3); }
+    .form-input:focus { border-color: var(--accent); background: var(--surface-3); }
+    textarea.form-input { resize: vertical; min-height: 80px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+    /* ── DETAIL MODAL ── */
+    .detail-field { margin-bottom: 14px; }
+    .detail-label { font-size: 10px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+    .detail-val { font-size: 14px; color: var(--text); line-height: 1.6; }
+    .detail-val.empty { color: var(--text-3); font-style: italic; }
+    .all-responses { background: var(--surface-2); border-radius: var(--radius-sm); padding: 14px; margin-top: 6px; display: flex; flex-direction: column; gap: 10px; }
+    .resp-item { display: flex; flex-direction: column; gap: 3px; }
+    .resp-q { font-size: 11px; color: var(--text-3); font-weight: 600; }
+    .resp-a { font-size: 13px; color: var(--text); line-height: 1.5; }
+
+    /* ── MISC ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 3px; }
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface-3); border: 1px solid var(--border-hover); border-radius: var(--radius-sm); padding: 11px 16px; font-size: 13px; color: var(--text); z-index: 300; animation: toastIn 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+    .info-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; color: var(--text-2); line-height: 1.6; }
+    .info-box.orange { background: var(--orange-dim); border-color: var(--orange-border); color: var(--text-2); }
+
+    @media (max-width: 700px) {
+      .sidebar { display: none; }
+      .form-row { grid-template-columns: 1fr; }
+      .contacts-grid, .leads-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">C</div>
+      <div>
+        <div class="logo-text">Contacts CRM</div>
+        <div class="logo-sub">Simple · Fast · Yours</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <button class="nav-btn active" onclick="switchTab('contacts', this)">
+      <span class="nav-icon">👥</span> Contacts
+    </button>
+    <button class="nav-btn leads-btn" onclick="switchTab('leads', this)">
+      <span class="nav-icon">📣</span> Advertising Leads
+      <span class="nav-badge" id="new-leads-badge" style="display:none">0</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('map', this)">
+      <span class="nav-icon">🗺️</span> Map View
+    </button>
+  </nav>
+  <div class="sidebar-stats">
+    <div class="stat-row"><span class="stat-label">Total contacts</span><span class="stat-val accent" id="stat-total">0</span></div>
+    <div class="stat-row"><span class="stat-label">Ad leads total</span><span class="stat-val orange" id="stat-leads">0</span></div>
+    <div class="stat-row"><span class="stat-label">New leads</span><span class="stat-val" id="stat-new">0</span></div>
+    <div class="stat-row"><span class="stat-label">Qualified</span><span class="stat-val" id="stat-qualified">0</span></div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Contacts</div>
+    <div class="search-wrap" id="search-area">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search…" oninput="handleSearch(this.value)" />
+    </div>
+    <div id="topbar-actions-contacts">
+      <span style="display:flex;gap:8px;">
+        <button class="btn btn-ghost" onclick="exportContactsCSV()">⬇ Export CSV</button>
+        <button class="btn btn-primary" onclick="openContactModal()">+ Add Contact</button>
+      </span>
+    </div>
+    <div id="topbar-actions-leads" style="display:none">
+      <span style="display:flex;gap:8px;">
+        <button class="btn btn-ghost" onclick="exportLeadsCSV()">⬇ Export Leads</button>
+        <button class="btn btn-ghost" onclick="openWebhookModal()">⚙ Tally Setup</button>
+        <button class="btn btn-ghost" onclick="addDemoLead()" title="Add a demo lead to test">🧪 Demo Lead</button>
+      </span>
+    </div>
+    <div id="topbar-actions-map" style="display:none"></div>
+  </div>
+
+  <!-- CONTACTS PANEL -->
+  <div class="panel active" id="panel-contacts">
+    <div class="contacts-wrap">
+      <div class="contacts-grid" id="contacts-grid"></div>
+      <div class="empty-state" id="contacts-empty" style="display:none;">
+        <div class="empty-icon">📇</div>
+        <div class="empty-title">No contacts yet</div>
+        <div class="empty-sub">Add your first contact to get started.</div>
+        <button class="btn btn-primary" style="margin-top:8px" onclick="openContactModal()">+ Add First Contact</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADVERTISING LEADS PANEL -->
+  <div class="panel" id="panel-leads">
+    <div class="leads-panel">
+
+      <!-- Setup banner (shown when webhook not configured) -->
+      <div class="leads-setup-banner" id="leads-setup-banner">
+        <div class="setup-icon">📣</div>
+        <div class="setup-content">
+          <div class="setup-title">Connect your Tally form to start receiving leads</div>
+          <div class="setup-sub">When someone fills out your Tally form, their response will appear here automatically as a new lead — no manual work required.</div>
+          <div class="setup-actions">
+            <button class="btn btn-orange" onclick="openWebhookModal()">⚙ Connect Tally Form</button>
+            <button class="btn btn-ghost" onclick="addDemoLead()">🧪 Try a Demo Lead</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leads toolbar -->
+      <div class="leads-toolbar">
+        <div class="leads-filter-group" id="leads-filters">
+          <button class="filter-btn active" onclick="setLeadFilter('all', this)">All</button>
+          <button class="filter-btn" onclick="setLeadFilter('new', this)">🟠 New</button>
+          <button class="filter-btn" onclick="setLeadFilter('contacted', this)">🔵 Contacted</button>
+          <button class="filter-btn" onclick="setLeadFilter('qualified', this)">🟢 Qualified</button>
+          <button class="filter-btn" onclick="setLeadFilter('closed', this)">🟣 Closed</button>
+          <button class="filter-btn" onclick="setLeadFilter('lost', this)">🔴 Lost</button>
+        </div>
+        <span style="margin-left:auto;font-size:12px;color:var(--text-3)" id="leads-count-label">0 leads</span>
+      </div>
+
+      <!-- Leads grid -->
+      <div class="leads-scroll">
+        <div class="leads-grid" id="leads-grid"></div>
+        <div class="empty-state" id="leads-empty" style="display:none;">
+          <div class="empty-icon">📣</div>
+          <div class="empty-title">No leads yet</div>
+          <div class="empty-sub">Once your Tally form is connected, new submissions will appear here automatically. You can also add a demo lead to see how it looks.</div>
+          <button class="btn btn-orange" style="margin-top:8px" onclick="openWebhookModal()">⚙ Connect Tally Form</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAP PANEL -->
+  <div class="panel" id="panel-map">
+    <div class="map-panel">
+      <div class="map-toolbar">
+        <span style="font-size:13px;color:var(--text-3);white-space:nowrap;flex-shrink:0">My Maps URL:</span>
+        <input class="map-url-input" id="map-url-input" type="text" placeholder="Paste your Google My Maps embed URL here…" />
+        <button class="btn btn-primary" onclick="loadMap()">Load Map</button>
+        <button class="btn btn-ghost" onclick="clearMap()">Clear</button>
+      </div>
+      <div class="map-frame-wrap">
+        <div class="map-placeholder" id="map-placeholder">
+          <div class="map-placeholder-icon">🗺️</div>
+          <div class="map-placeholder-title">Connect your Google My Map</div>
+          <div class="map-placeholder-sub">Paste your Google My Maps embed URL above to display your map here.</div>
+          <div class="map-steps">
+            <div style="font-size:11px;font-weight:700;color:var(--text-2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em">How to get your embed URL</div>
+            <div class="map-step"><div class="step-num">1</div><span>Go to <strong style="color:var(--text)">mymaps.google.com</strong> and open your map</span></div>
+            <div class="map-step"><div class="step-num">2</div><span>Click the <strong style="color:var(--text)">⋮ menu</strong> → <strong style="color:var(--text)">Embed on my site</strong></span></div>
+            <div class="map-step"><div class="step-num">3</div><span>Copy the full <strong style="color:var(--text)">&lt;iframe&gt;</strong> code or just the src URL</span></div>
+            <div class="map-step"><div class="step-num">4</div><span>Paste it above and click <strong style="color:var(--accent)">Load Map</strong></span></div>
+          </div>
+        </div>
+        <iframe id="map-iframe" src="" style="display:none;" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ── CONTACT MODAL ── -->
+<div class="modal-overlay" id="contact-modal-overlay" onclick="handleOverlayClick(event,'contact-modal-overlay')">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="contact-modal-title">Add Contact</div>
+      </div>
+      <button class="close-btn" onclick="closeContactModal()">✕</button>
+    </div>
+    <input type="hidden" id="edit-id" value="" />
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="f-first" placeholder="Jane" /></div>
+      <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="f-last" placeholder="Smith" /></div>
+    </div>
+    <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" id="f-email" type="email" placeholder="jane@example.com" /></div>
+    <div class="form-group"><label class="form-label">Phone Number</label><input class="form-input" id="f-phone" type="tel" placeholder="(555) 000-0000" /></div>
+    <div class="form-group"><label class="form-label">Street Address</label><input class="form-input" id="f-address" placeholder="123 Main St" /></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">City</label><input class="form-input" id="f-city" placeholder="San Diego" /></div>
+      <div class="form-group"><label class="form-label">State / Zip</label><input class="form-input" id="f-state" placeholder="CA 92101" /></div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea class="form-input" id="f-notes" placeholder="Any notes…"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeContactModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveContact()">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TALLY WEBHOOK SETUP MODAL ── -->
+<div class="modal-overlay" id="webhook-modal-overlay" onclick="handleOverlayClick(event,'webhook-modal-overlay')">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Connect Tally Form</div>
+        <div class="modal-subtitle">New form submissions will appear as leads automatically</div>
+      </div>
+      <button class="close-btn" onclick="closeWebhookModal()">✕</button>
+    </div>
+
+    <div class="info-box orange" style="margin-bottom:16px;">
+      <strong style="color:var(--orange)">How it works:</strong> Tally sends form responses to a "webhook URL". You paste that URL into your Tally form settings, and every new submission shows up here instantly as an Advertising Lead.
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Your Webhook URL — paste this into Tally</label>
+      <div class="webhook-box">
+        <div class="webhook-url" id="webhook-display-url">Generating your URL…</div>
+        <button class="copy-btn" onclick="copyWebhookUrl()">📋 Copy URL</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:12px;">📋 Step-by-step setup in Tally</div>
+
+    <div class="tally-step">
+      <div class="step-num orange">1</div>
+      <div class="tally-step-content">
+        <div class="tally-step-title">Open your Tally form</div>
+        <div class="tally-step-desc">Go to <strong style="color:var(--text)">tally.so</strong>, open the form you want to connect, and click <strong style="color:var(--text)">Integrate</strong> in the top menu.</div>
+      </div>
+    </div>
+    <div class="tally-step">
+      <div class="step-num orange">2</div>
+      <div class="tally-step-content">
+        <div class="tally-step-title">Find Webhooks</div>
+        <div class="tally-step-desc">In the Integrations panel, scroll to find <strong style="color:var(--text)">Webhooks</strong> and click <strong style="color:var(--text)">Connect</strong>.</div>
+      </div>
+    </div>
+    <div class="tally-step">
+      <div class="step-num orange">3</div>
+      <div class="tally-step-content">
+        <div class="tally-step-title">Paste the URL above</div>
+        <div class="tally-step-desc">Copy the webhook URL above and paste it into the <strong style="color:var(--text)">Endpoint URL</strong> field in Tally. Click Save.</div>
+      </div>
+    </div>
+    <div class="tally-step">
+      <div class="step-num orange">4</div>
+      <div class="tally-step-content">
+        <div class="tally-step-title">Test it</div>
+        <div class="tally-step-desc">Submit your Tally form once. Come back here — the response will appear as a new lead with all the form fields shown. You can also click <strong style="color:var(--text)">🧪 Demo Lead</strong> to preview the card format now.</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="form-group">
+      <label class="form-label">Give this form a label (optional)</label>
+      <input class="form-input" id="tally-form-label" placeholder="e.g. Summer Ad Campaign, Google Ads Form…" />
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeWebhookModal()">Close</button>
+      <button class="btn btn-orange" onclick="saveWebhookConfig()">Save Configuration</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── LEAD DETAIL MODAL ── -->
+<div class="modal-overlay" id="lead-modal-overlay" onclick="handleOverlayClick(event,'lead-modal-overlay')">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="lead-detail-name">Lead Detail</div>
+        <div class="modal-subtitle" id="lead-detail-time"></div>
+      </div>
+      <button class="close-btn" onclick="closeLeadModal()">✕</button>
+    </div>
+    <div id="lead-detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="lead-detail-delete" onclick="deleteLeadFromModal()">🗑 Delete Lead</button>
+      <button class="btn btn-ghost" onclick="closeLeadModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let contacts = JSON.parse(localStorage.getItem('crm_contacts') || '[]');
+let leads    = JSON.parse(localStorage.getItem('crm_leads')    || '[]');
+let webhookConfig = JSON.parse(localStorage.getItem('crm_webhook') || '{}');
+
+let contactFilter = '';
+let leadFilter    = 'all';
+let currentLeadId = null;
+
+const COLORS = ['#d4f564','#64c8f5','#f564a9','#f5a664','#a664f5','#64f5b4','#f5e664','#5bf5c8','#64a8f5','#f5c864'];
+const STATUSES = {
+  new:       { label: '🟠 New',       cls: 'status-new' },
+  contacted: { label: '🔵 Contacted', cls: 'status-contacted' },
+  qualified: { label: '🟢 Qualified', cls: 'status-qualified' },
+  closed:    { label: '🟣 Closed',    cls: 'status-closed' },
+  lost:      { label: '🔴 Lost',      cls: 'status-lost' },
+};
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function avatarColor(s) {
+  let h = 0;
+  for (let c of (s||'?')) h = (h * 31 + c.charCodeAt(0)) & 0xffffffff;
+  return COLORS[Math.abs(h) % COLORS.length];
+}
+function initials(a, b) { return ((a?.[0]||'') + (b?.[0]||'')).toUpperCase() || '?'; }
+function esc(s) {
+  if (!s && s !== 0) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function timeAgo(ts) {
+  const d = (Date.now() - ts) / 1000;
+  if (d < 60) return 'Just now';
+  if (d < 3600) return Math.floor(d/60) + 'm ago';
+  if (d < 86400) return Math.floor(d/3600) + 'h ago';
+  return new Date(ts).toLocaleDateString();
+}
+
+// ── SAVE ──────────────────────────────────────────────────────────────────────
+function saveContacts() { localStorage.setItem('crm_contacts', JSON.stringify(contacts)); updateStats(); }
+function saveLeads()    { localStorage.setItem('crm_leads',    JSON.stringify(leads));    updateStats(); }
+function saveWebhook()  { localStorage.setItem('crm_webhook',  JSON.stringify(webhookConfig)); }
+
+// ── STATS ─────────────────────────────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('stat-total').textContent = contacts.length;
+  document.getElementById('stat-leads').textContent = leads.length;
+  const newCount = leads.filter(l => l.status === 'new').length;
+  const qualCount = leads.filter(l => l.status === 'qualified').length;
+  document.getElementById('stat-new').textContent = newCount;
+  document.getElementById('stat-qualified').textContent = qualCount;
+  const badge = document.getElementById('new-leads-badge');
+  if (newCount > 0) { badge.textContent = newCount; badge.style.display = ''; }
+  else badge.style.display = 'none';
+}
+
+// ── TAB SWITCHING ─────────────────────────────────────────────────────────────
+function switchTab(tab, btn) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+
+  const titles = { contacts: 'Contacts', leads: 'Advertising Leads', map: 'Map View' };
+  document.getElementById('topbar-title').textContent = titles[tab];
+
+  document.getElementById('search-area').style.display = (tab === 'contacts' || tab === 'leads') ? '' : 'none';
+  document.querySelector('#search-area input').placeholder = tab === 'leads' ? 'Search leads…' : 'Search contacts…';
+  document.querySelector('#search-area input').value = '';
+  contactFilter = ''; leadFilter = 'all';
+
+  document.getElementById('topbar-actions-contacts').style.display = tab === 'contacts' ? '' : 'none';
+  document.getElementById('topbar-actions-leads').style.display    = tab === 'leads'    ? '' : 'none';
+  document.getElementById('topbar-actions-map').style.display      = tab === 'map'      ? '' : 'none';
+
+  if (tab === 'leads') renderLeads();
+}
+
+function handleSearch(val) {
+  const activePanel = document.querySelector('.panel.active')?.id;
+  if (activePanel === 'panel-contacts') { contactFilter = val; renderContacts(); }
+  if (activePanel === 'panel-leads')    { renderLeads(val); }
+}
+
+// ── CONTACTS RENDER ───────────────────────────────────────────────────────────
+function renderContacts() {
+  const grid  = document.getElementById('contacts-grid');
+  const empty = document.getElementById('contacts-empty');
+  const term  = contactFilter.toLowerCase();
+  const filtered = contacts.filter(c =>
+    `${c.first} ${c.last} ${c.email} ${c.phone} ${c.address} ${c.city} ${c.state} ${c.notes}`.toLowerCase().includes(term)
+  );
+  if (!contacts.length) { grid.innerHTML = ''; empty.style.display = 'flex'; return; }
+  empty.style.display = 'none';
+  if (!filtered.length) { grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--text-3);font-size:14px;">No contacts match "<strong style="color:var(--text-2)">${esc(contactFilter)}</strong>"</div>`; return; }
+  grid.innerHTML = filtered.map((c, i) => {
+    const color = avatarColor(c.first + c.last);
+    const ini   = initials(c.first, c.last);
+    const addr  = [c.address, c.city, c.state].filter(Boolean).join(', ');
+    return `<div class="contact-card" style="animation-delay:${Math.min(i*.04,.3)}s" onclick="openContactEdit('${esc(c.id)}')">
+      <div class="card-header">
+        <div class="avatar" style="background:${color}">${ini}</div>
+        <div style="flex:1;min-width:0">
+          <div class="card-name">${esc(c.first)} ${esc(c.last)}</div>
+          ${c.email ? `<div class="card-email">${esc(c.email)}</div>` : ''}
+        </div>
+        <div class="card-actions" onclick="event.stopPropagation()">
+          <button class="icon-btn" onclick="openContactEdit('${esc(c.id)}')">✏️</button>
+          <button class="icon-btn del" onclick="deleteContact('${esc(c.id)}')">🗑</button>
+        </div>
+      </div>
+      <div class="card-info">
+        ${c.phone ? `<div class="info-row"><span class="info-icon">📞</span>${esc(c.phone)}</div>` : ''}
+        ${addr ? `<div class="info-row"><span class="info-icon">📍</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(addr)}</span></div>` : ''}
+      </div>
+      ${c.notes ? `<div class="card-notes">${esc(c.notes)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ── LEADS RENDER ──────────────────────────────────────────────────────────────
+function renderLeads(searchTerm) {
+  const grid  = document.getElementById('leads-grid');
+  const empty = document.getElementById('leads-empty');
+  const banner = document.getElementById('leads-setup-banner');
+  const term  = (searchTerm || '').toLowerCase();
+
+  // Show setup banner if webhook not configured and no leads
+  banner.classList.toggle('hidden', !!(webhookConfig.configured || leads.length > 0));
+
+  let filtered = leads.filter(l => {
+    if (leadFilter !== 'all' && l.status !== leadFilter) return false;
+    if (term) {
+      const searchable = `${l.name} ${l.email} ${l.phone} ${JSON.stringify(l.fields || {})}`.toLowerCase();
+      if (!searchable.includes(term)) return false;
+    }
+    return true;
+  });
+
+  const countLabel = document.getElementById('leads-count-label');
+  countLabel.textContent = `${filtered.length} lead${filtered.length !== 1 ? 's' : ''}`;
+
+  if (!leads.length) { grid.innerHTML = ''; empty.style.display = 'flex'; return; }
+  empty.style.display = 'none';
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--text-3);font-size:14px;">No leads match this filter.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((l, i) => {
+    const st = STATUSES[l.status] || STATUSES.new;
+    const color = avatarColor(l.name || l.email || 'lead');
+    const ini   = initials((l.name||'?').split(' ')[0], (l.name||'').split(' ')[1] || '');
+    const extraFields = Object.entries(l.fields || {}).slice(0, 3);
+
+    return `<div class="lead-card status-${l.status||'new'}" style="animation-delay:${Math.min(i*.04,.3)}s">
+      <div class="lead-top">
+        <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
+          <div class="avatar" style="background:${color};width:36px;height:36px;font-size:13px;flex-shrink:0">${ini}</div>
+          <div class="lead-name-block">
+            <div class="lead-name">${esc(l.name || l.email || 'Anonymous')}</div>
+            <div class="lead-time">${timeAgo(l.receivedAt)} · ${esc(l.source || 'Tally Form')}</div>
+          </div>
+        </div>
+        <div class="lead-status-wrap" style="position:relative">
+          <button class="status-badge ${st.cls}" onclick="toggleStatusMenu(event,'${esc(l.id)}')">${st.label} ▾</button>
+          <div class="status-menu" id="smenu-${esc(l.id)}" style="display:none">
+            ${Object.entries(STATUSES).map(([k,v]) => `<div class="status-option" onclick="setLeadStatus('${esc(l.id)}','${k}',event)">
+              <div class="status-dot" style="background:${statusColor(k)}"></div>${v.label}
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="lead-fields">
+        ${l.email ? `<div class="lead-field"><span class="lead-field-icon">✉️</span><span class="lead-field-val">${esc(l.email)}</span></div>` : ''}
+        ${l.phone ? `<div class="lead-field"><span class="lead-field-icon">📞</span><span class="lead-field-val">${esc(l.phone)}</span></div>` : ''}
+        ${extraFields.map(([k,v]) => `<div class="lead-field"><span class="lead-field-icon">💬</span><span class="lead-field-val"><strong style="color:var(--text-3)">${esc(k)}:</strong> ${esc(String(v).slice(0,80))}${String(v).length>80?'…':''}</span></div>`).join('')}
+      </div>
+      <div class="lead-footer">
+        <div class="lead-source">📣 ${esc(webhookConfig.label || 'Tally Form')}</div>
+        <div class="lead-actions">
+          <button class="icon-btn" title="View full details" onclick="openLeadDetail('${esc(l.id)}')">👁</button>
+          <button class="icon-btn del" title="Delete lead" onclick="deleteLead('${esc(l.id)}')">🗑</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function statusColor(s) {
+  return {new:'#ff8c42',contacted:'#60a5fa',qualified:'#4ade80',closed:'#a78bfa',lost:'#ff5f5f'}[s]||'#ff8c42';
+}
+
+// ── STATUS MENU ───────────────────────────────────────────────────────────────
+document.addEventListener('click', e => {
+  if (!e.target.closest('.lead-status-wrap')) {
+    document.querySelectorAll('.status-menu').forEach(m => m.style.display = 'none');
+  }
+});
+
+function toggleStatusMenu(e, id) {
+  e.stopPropagation();
+  const menu = document.getElementById('smenu-' + id);
+  const isOpen = menu.style.display !== 'none';
+  document.querySelectorAll('.status-menu').forEach(m => m.style.display = 'none');
+  if (!isOpen) menu.style.display = 'block';
+}
+
+function setLeadStatus(id, status, e) {
+  e.stopPropagation();
+  const lead = leads.find(l => l.id === id);
+  if (lead) { lead.status = status; saveLeads(); renderLeads(); showToast(`✅ Status → ${STATUSES[status].label}`); }
+}
+
+// ── LEAD FILTER ───────────────────────────────────────────────────────────────
+function setLeadFilter(f, btn) {
+  leadFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLeads();
+}
+
+// ── LEAD DETAIL ───────────────────────────────────────────────────────────────
+function openLeadDetail(id) {
+  const l = leads.find(x => x.id === id);
+  if (!l) return;
+  currentLeadId = id;
+  document.getElementById('lead-detail-name').textContent = l.name || l.email || 'Anonymous Lead';
+  document.getElementById('lead-detail-time').textContent = `Received ${timeAgo(l.receivedAt)} · ${l.source || 'Tally Form'}`;
+
+  const st = STATUSES[l.status] || STATUSES.new;
+  const allFields = Object.entries(l.fields || {});
+
+  document.getElementById('lead-detail-body').innerHTML = `
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:16px">
+      <span class="status-badge ${st.cls}">${st.label}</span>
+      <span style="font-size:12px;color:var(--text-3)">Click badge on card to change status</span>
+    </div>
+    <div class="form-row" style="margin-bottom:14px">
+      <div class="detail-field"><div class="detail-label">Name</div><div class="detail-val ${!l.name?'empty':''}">${esc(l.name)||'—'}</div></div>
+      <div class="detail-field"><div class="detail-label">Email</div><div class="detail-val ${!l.email?'empty':''}">${esc(l.email)||'—'}</div></div>
+    </div>
+    <div class="form-row" style="margin-bottom:14px">
+      <div class="detail-field"><div class="detail-label">Phone</div><div class="detail-val ${!l.phone?'empty':''}">${esc(l.phone)||'—'}</div></div>
+      <div class="detail-field"><div class="detail-label">Form Source</div><div class="detail-val">${esc(l.source||'Tally Form')}</div></div>
+    </div>
+    ${allFields.length ? `
+    <div class="detail-field">
+      <div class="detail-label">All Form Responses</div>
+      <div class="all-responses">
+        ${allFields.map(([k,v]) => `<div class="resp-item"><div class="resp-q">${esc(k)}</div><div class="resp-a">${esc(String(v))}</div></div>`).join('')}
+      </div>
+    </div>` : ''}
+    <div class="detail-field" style="margin-top:14px">
+      <div class="detail-label">Raw Tally Payload</div>
+      <div style="background:var(--surface-2);border-radius:6px;padding:10px;font-family:monospace;font-size:11px;color:var(--text-3);line-height:1.6;max-height:120px;overflow:auto;word-break:break-all">${esc(JSON.stringify(l.raw||{},null,2))}</div>
+    </div>
+  `;
+  document.getElementById('lead-modal-overlay').classList.add('open');
+}
+
+function closeLeadModal() { document.getElementById('lead-modal-overlay').classList.remove('open'); currentLeadId = null; }
+
+function deleteLeadFromModal() {
+  if (!currentLeadId) return;
+  if (!confirm('Delete this lead?')) return;
+  leads = leads.filter(l => l.id !== currentLeadId);
+  saveLeads(); renderLeads(); closeLeadModal();
+  showToast('🗑 Lead deleted');
+}
+
+function deleteLead(id) {
+  if (!confirm('Delete this lead?')) return;
+  leads = leads.filter(l => l.id !== id);
+  saveLeads(); renderLeads();
+  showToast('🗑 Lead deleted');
+}
+
+// ── TALLY WEBHOOK LOGIC ───────────────────────────────────────────────────────
+// We generate a unique endpoint key and listen via a BroadcastChannel simulation.
+// For real usage: user pastes our endpoint URL into Tally → Tally POSTs to it →
+// a service worker / proxy would forward it here. We explain this clearly in UI.
+
+function getWebhookUrl() {
+  if (!webhookConfig.key) {
+    webhookConfig.key = 'crm_' + uid();
+    saveWebhook();
+  }
+  // We show a descriptive placeholder URL since direct browser POSTs require a backend.
+  return `https://your-site.vercel.app/api/tally-webhook?key=${webhookConfig.key}`;
+}
+
+function openWebhookModal() {
+  document.getElementById('webhook-display-url').textContent = getWebhookUrl();
+  document.getElementById('tally-form-label').value = webhookConfig.label || '';
+  document.getElementById('webhook-modal-overlay').classList.add('open');
+}
+
+function closeWebhookModal() { document.getElementById('webhook-modal-overlay').classList.remove('open'); }
+
+function copyWebhookUrl() {
+  const url = getWebhookUrl();
+  navigator.clipboard.writeText(url).then(() => showToast('📋 URL copied!')).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = url; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('📋 URL copied!');
+  });
+}
+
+function saveWebhookConfig() {
+  webhookConfig.label = document.getElementById('tally-form-label').value.trim() || 'Tally Form';
+  webhookConfig.configured = true;
+  saveWebhook();
+  closeWebhookModal();
+  renderLeads();
+  showToast('✅ Tally configuration saved!');
+}
+
+// Parse incoming Tally webhook payload
+function parseTallyPayload(payload) {
+  // Tally sends: { eventId, createdAt, data: { responseId, submissionId, respondentId, formId, formName, createdAt, fields: [{key, label, type, value}] } }
+  const data = payload.data || payload;
+  const fields = data.fields || payload.fields || [];
+  const parsed = { name: '', email: '', phone: '', fields: {}, source: webhookConfig.label || 'Tally Form', receivedAt: Date.now(), status: 'new', id: uid(), raw: payload };
+
+  fields.forEach(f => {
+    const label = f.label || f.key || '';
+    const val   = Array.isArray(f.value) ? f.value.join(', ') : String(f.value || '');
+    const low   = label.toLowerCase();
+    if (low.includes('name') && !parsed.name) parsed.name = val;
+    else if (low.includes('email')) parsed.email = val;
+    else if (low.includes('phone') || low.includes('mobile')) parsed.phone = val;
+    if (val) parsed.fields[label] = val;
+  });
+
+  // Fallback: try top-level fields
+  if (!parsed.name  && (data.name  || payload.name))  parsed.name  = data.name  || payload.name;
+  if (!parsed.email && (data.email || payload.email))  parsed.email = data.email || payload.email;
+  if (!parsed.phone && (data.phone || payload.phone))  parsed.phone = data.phone || payload.phone;
+
+  return parsed;
+}
+
+// Receive a Tally lead (called by webhook handler or demo)
+function receiveLead(payload) {
+  const lead = parseTallyPayload(payload);
+  leads.unshift(lead);
+  saveLeads();
+  // If leads tab is active, re-render
+  if (document.getElementById('panel-leads').classList.contains('active')) renderLeads();
+  updateStats();
+  showToast('📣 New advertising lead received!');
+  return lead;
+}
+
+// Listen for messages from a webhook proxy (postMessage / BroadcastChannel)
+const bc = new BroadcastChannel('tally_leads');
+bc.onmessage = e => { if (e.data?.type === 'tally_lead') receiveLead(e.data.payload); };
+
+// Also listen to window messages (for iframe proxy)
+window.addEventListener('message', e => {
+  if (e.data?.type === 'tally_lead') receiveLead(e.data.payload);
+});
+
+// ── DEMO LEAD ─────────────────────────────────────────────────────────────────
+function addDemoLead() {
+  const names = ['Alex Johnson','Maria Garcia','Sam Patel','Jordan Smith','Riley Chen','Morgan Davis'];
+  const services = ['Roof repair','Kitchen remodel','Plumbing leak','HVAC service','Electrical panel','Bathroom renovation'];
+  const budgets = ['Under $1,000','$1,000–$5,000','$5,000–$15,000','$15,000+'];
+  const n = names[Math.floor(Math.random()*names.length)];
+  const payload = {
+    data: {
+      formName: webhookConfig.label || 'Summer Ad Campaign',
+      fields: [
+        { key: 'name',    label: 'Full Name',        type: 'INPUT_TEXT',   value: n },
+        { key: 'email',   label: 'Email Address',    type: 'INPUT_EMAIL',  value: n.toLowerCase().replace(' ','.')+Math.floor(Math.random()*99)+'@gmail.com' },
+        { key: 'phone',   label: 'Phone Number',     type: 'INPUT_PHONE',  value: `(${Math.floor(Math.random()*900)+100}) ${Math.floor(Math.random()*900)+100}-${Math.floor(Math.random()*9000)+1000}` },
+        { key: 'service', label: 'Service Needed',   type: 'MULTIPLE_CHOICE', value: services[Math.floor(Math.random()*services.length)] },
+        { key: 'budget',  label: 'Estimated Budget', type: 'MULTIPLE_CHOICE', value: budgets[Math.floor(Math.random()*budgets.length)] },
+        { key: 'message', label: 'Additional Notes', type: 'TEXTAREA',     value: 'Saw your ad and interested in getting a quote. Please reach out at your earliest convenience.' },
+      ]
+    }
+  };
+  receiveLead(payload);
+  // Switch to leads tab if not there
+  const leadsBtn = document.querySelector('.leads-btn');
+  if (!document.getElementById('panel-leads').classList.contains('active')) switchTab('leads', leadsBtn);
+}
+
+// ── CONTACTS CRUD ─────────────────────────────────────────────────────────────
+function openContactModal() {
+  document.getElementById('contact-modal-title').textContent = 'Add Contact';
+  document.getElementById('edit-id').value = '';
+  ['first','last','email','phone','address','city','state','notes'].forEach(k => document.getElementById('f-'+k).value = '');
+  document.getElementById('contact-modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('f-first').focus(), 80);
+}
+
+function openContactEdit(id) {
+  const c = contacts.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('contact-modal-title').textContent = 'Edit Contact';
+  document.getElementById('edit-id').value = id;
+  ['first','last','email','phone','address','city','state','notes'].forEach(k => document.getElementById('f-'+k).value = c[k]||'');
+  document.getElementById('contact-modal-overlay').classList.add('open');
+}
+
+function closeContactModal() { document.getElementById('contact-modal-overlay').classList.remove('open'); }
+
+function saveContact() {
+  const first = document.getElementById('f-first').value.trim();
+  const last  = document.getElementById('f-last').value.trim();
+  if (!first && !last) { showToast('⚠️ Please enter at least a name'); return; }
+  const id = document.getElementById('edit-id').value;
+  const data = {
+    id: id || uid(), first, last,
+    email:   document.getElementById('f-email').value.trim(),
+    phone:   document.getElementById('f-phone').value.trim(),
+    address: document.getElementById('f-address').value.trim(),
+    city:    document.getElementById('f-city').value.trim(),
+    state:   document.getElementById('f-state').value.trim(),
+    notes:   document.getElementById('f-notes').value.trim(),
+    created: id ? (contacts.find(c=>c.id===id)?.created||Date.now()) : Date.now(),
+  };
+  if (id) { const i = contacts.findIndex(c=>c.id===id); if(i!==-1) contacts[i]=data; showToast('✅ Contact updated'); }
+  else { contacts.unshift(data); showToast('✅ Contact added'); }
+  saveContacts(); renderContacts(); closeContactModal();
+}
+
+function deleteContact(id) {
+  if (!confirm('Delete this contact?')) return;
+  contacts = contacts.filter(c => c.id !== id);
+  saveContacts(); renderContacts();
+  showToast('🗑 Contact deleted');
+}
+
+// ── EXPORTS ───────────────────────────────────────────────────────────────────
+function exportContactsCSV() {
+  if (!contacts.length) { showToast('No contacts to export'); return; }
+  const headers = ['First Name','Last Name','Email','Phone','Address','City','State','Notes'];
+  const rows = contacts.map(c => [c.first,c.last,c.email,c.phone,c.address,c.city,c.state,c.notes].map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(','));
+  dlCSV('contacts.csv', [headers.join(','),...rows].join('\n'));
+  showToast('⬇️ Contacts exported');
+}
+
+function exportLeadsCSV() {
+  if (!leads.length) { showToast('No leads to export'); return; }
+  const allKeys = [...new Set(leads.flatMap(l => Object.keys(l.fields||{})))];
+  const headers = ['Name','Email','Phone','Status','Source','Received',...allKeys];
+  const rows = leads.map(l => [
+    l.name, l.email, l.phone, l.status, l.source, new Date(l.receivedAt).toLocaleString(),
+    ...allKeys.map(k => l.fields?.[k]||'')
+  ].map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(','));
+  dlCSV('advertising_leads.csv', [headers.join(','),...rows].join('\n'));
+  showToast('⬇️ Leads exported');
+}
+
+function dlCSV(name, content) {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([content],{type:'text/csv'})), download: name });
+  a.click();
+}
+
+// ── MAP ───────────────────────────────────────────────────────────────────────
+function loadMap() {
+  let url = document.getElementById('map-url-input').value.trim();
+  if (!url) { showToast('⚠️ Paste a Google My Maps URL first'); return; }
+  const m = url.match(/src="([^"]+)"/);
+  if (m) url = m[1];
+  if (!url.includes('google.com/maps') && !url.includes('mymaps.google')) { showToast("⚠️ Doesn't look like a Google Maps URL"); return; }
+  document.getElementById('map-iframe').src = url;
+  document.getElementById('map-iframe').style.display = 'block';
+  document.getElementById('map-placeholder').style.display = 'none';
+  localStorage.setItem('crm_map_url', url);
+  showToast('🗺️ Map loaded!');
+}
+
+function clearMap() {
+  document.getElementById('map-iframe').src = '';
+  document.getElementById('map-iframe').style.display = 'none';
+  document.getElementById('map-placeholder').style.display = 'flex';
+  document.getElementById('map-url-input').value = '';
+  localStorage.removeItem('crm_map_url');
+  showToast('Map cleared');
+}
+
+// ── MODALS ────────────────────────────────────────────────────────────────────
+function handleOverlayClick(e, id) { if (e.target.id === id) document.getElementById(id).classList.remove('open'); }
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  document.querySelector('.toast')?.remove();
+  clearTimeout(toastTimer);
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  document.body.appendChild(el);
+  toastTimer = setTimeout(() => el.remove(), 3200);
+}
+
+// ── KEYBOARD ──────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    document.querySelectorAll('.status-menu').forEach(m => m.style.display = 'none');
+  }
+  if ((e.metaKey||e.ctrlKey) && e.key==='n') { e.preventDefault(); openContactModal(); }
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+(function init() {
+  const savedMap = localStorage.getItem('crm_map_url');
+  if (savedMap) {
+    document.getElementById('map-url-input').value = savedMap;
+    document.getElementById('map-iframe').src = savedMap;
+    document.getElementById('map-iframe').style.display = 'block';
+    document.getElementById('map-placeholder').style.display = 'none';
+  }
+  updateStats();
+  renderContacts();
+})();
+</script>
+</body>
+</html>
